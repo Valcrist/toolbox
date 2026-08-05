@@ -11,13 +11,16 @@ def print_env(title: str, var: Any = None):
     print(f"\033[36m[env] \033[96m{title}\033[36m : \033[92m{var}\033[0m")
 
 
-ENV_FILE = find_dotenv()
+ENV_FILE = os.environ.get("ENV_FILE", "")
+if not ENV_FILE or not pathlib.Path(ENV_FILE).exists():
+    ENV_FILE = find_dotenv()
 print_env("ENV_FILE", ENV_FILE)
 load_dotenv(ENV_FILE, override=True)
 
 _ENV_OVERRIDE_MAP = {
     "DEV": ".env.dev",
     "STAGING": ".env.staging",
+    "PREPROD": ".env.preprod",
     "PROD": ".env.prod",
     "LOCAL": ".env.local",
     "TEST": ".env.test",
