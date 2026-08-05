@@ -13,6 +13,7 @@ def print_env(title: str, var: Any = None):
 
 ENV_FILE = os.environ.get("ENV_FILE", "")
 if not ENV_FILE or not pathlib.Path(ENV_FILE).exists():
+    print_env("ENV_FILE not set", f"{ENV_FILE} :: falling back to find_dotenv")
     ENV_FILE = find_dotenv()
 print_env("ENV_FILE", ENV_FILE)
 load_dotenv(ENV_FILE, override=True)
