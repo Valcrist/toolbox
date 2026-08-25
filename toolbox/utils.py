@@ -1,24 +1,27 @@
 import ast
+import csv
+import inspect
+import json
 import os
 import re
-import csv
 import time
-import json
 import uuid
-import inspect
-from types import FrameType
-from typing import Any, Union, Optional, List, Dict
-from pprint import pp, pformat
-from decimal import Decimal as dec
-from datetime import datetime
 from base64 import b64encode
+from datetime import datetime
+from decimal import Decimal as dec
 from pathlib import Path
+from pprint import pformat, pp
+from traceback import format_exc
+from types import FrameType
+from typing import Any, Dict, List, Optional, Union
+
 from hexbytes import HexBytes
+from rich.console import Console
 from rich.pretty import pretty_repr
+
 from toolbox.dot_env import get_env
 from toolbox.exceptions import ToolboxError, ToolboxWarning
-from traceback import format_exc
-from rich.console import Console
+
 
 DEBUG = get_env("DEBUG", 0, verbose=1)
 DATE_FORMAT = get_env("DATE_FORMAT", "%Y-%m-%d %H:%M:%S.%f %z", verbose=2)
@@ -483,7 +486,7 @@ def hr(
 ) -> None:
     """Print a horizontal rule made of repeated symbol characters."""
     printc(
-        f"{'' if no_leading_nl else '\n'}{symbol*len}{'' if no_nl else '\n'}",
+        f"{'' if no_leading_nl else '\n'}{symbol * len}{'' if no_nl else '\n'}",
         color=color,
         bg=bg,
         no_nl=no_nl,

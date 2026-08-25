@@ -1,7 +1,8 @@
+import inspect
 import os
 import sys
-import inspect
 import traceback
+
 
 sys.excepthook = lambda exc_type, exc_value, exc_tb: print(
     f"\033[33m🔍 {''.join(traceback.format_exception(exc_type, exc_value, exc_tb))}"

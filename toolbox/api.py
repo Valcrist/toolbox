@@ -1,16 +1,18 @@
+import asyncio
 import json
 import time
-import asyncio
-from typing import Callable, Awaitable
 from fnmatch import fnmatch
+from typing import Awaitable, Callable
+
 from toolbox.utils import debug, hr
+
 
 try:
     import uvicorn
     from fastapi import FastAPI, Request
     from fastapi.responses import Response, StreamingResponse
-    from starlette.routing import Route
     from scalar_fastapi import get_scalar_api_reference
+    from starlette.routing import Route
 except ImportError as e:
     raise ImportError(
         "api tools requires optional dependencies. "
@@ -96,7 +98,9 @@ def logger_middleware(
                 response_body += (
                     chunk
                     if isinstance(chunk, bytes)
-                    else bytes(chunk) if not isinstance(chunk, str) else chunk.encode()
+                    else bytes(chunk)
+                    if not isinstance(chunk, str)
+                    else chunk.encode()
                 )
 
             hr("→", color="yellow", no_nl=True)

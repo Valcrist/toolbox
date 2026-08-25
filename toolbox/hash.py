@@ -1,6 +1,7 @@
 import hashlib
 import pickle
-from typing import Optional, Any
+from typing import Any, Optional
+
 from toolbox.exceptions import ToolboxWarning
 
 

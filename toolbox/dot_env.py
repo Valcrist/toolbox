@@ -1,8 +1,10 @@
 import os
 import pathlib
-from typing import Any
-from dotenv import find_dotenv, load_dotenv
 from traceback import format_exc
+from typing import Any
+
+from dotenv import find_dotenv, load_dotenv
+
 from toolbox.exceptions import ToolboxError
 
 

@@ -186,3 +186,5 @@ media-*/
 CLAUDE.md
 .claude/
 zzz/
+
+.graphifyignore

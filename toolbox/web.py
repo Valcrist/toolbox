@@ -1,9 +1,11 @@
-import json
 import asyncio
+import json
+
 import aiohttp
+
+from toolbox.exceptions import ToolboxError
 from toolbox.runner import run_async_tasks
 from toolbox.utils import debug
-from toolbox.exceptions import ToolboxError
 
 
 async def async_get_url(

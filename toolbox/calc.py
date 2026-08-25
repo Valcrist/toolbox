@@ -1,5 +1,6 @@
 import bisect
 from typing import Union
+
 from toolbox.utils import debug
 
 
