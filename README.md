@@ -35,6 +35,7 @@ Toolbox is a personal Python utility library built for real-world use. It handle
 | [`toolbox.runner`](#toolboxrunner) | Sync/async task runners, safe wrappers, and timed execution |
 | [`toolbox.calc`](#toolboxcalc) | Numeric utilities — deltas and nearest-value selection |
 | [`toolbox.web`](#toolboxweb) | Async multi-URL fetching via `aiohttp` |
+| [`toolbox.messenger`](#toolboxmessenger) | Slack + Telegram alerts via the mb-messenger relay |
 | [`toolbox.exceptions`](#toolboxexceptions) | Colored custom exceptions with auto-patched `sys.excepthook` |
 
 ## Install
@@ -56,6 +57,8 @@ pip install "git+https://github.com/Valcrist/toolbox.git#egg=toolbox[api]"
 | `DEBUG` | `0` | Debug verbosity level (0–9) |
 | `DATE_FORMAT` | `%Y-%m-%d %H:%M:%S.%f %z` | Default datetime format string |
 | `LOG_LEVEL` | `10` | Python logging level (10=DEBUG, 20=INFO) |
+| `MESSENGER_URL` | — | mb-messenger relay base URL (`toolbox.messenger`) |
+| `MESSENGER_KEY` | — | mb-messenger `X-API-Key` (`toolbox.messenger`) |
 
 ---
 
@@ -699,6 +702,63 @@ result = get_url("https://example.com")
 results = get_url(["https://a.com", "https://b.com"], response_type="json")
 # {"https://a.com": {"code": 200, "resp": {...}}, ...}
 ```
+
+---
+
+## `toolbox.messenger`
+
+Slack + Telegram alerts via the mb-messenger relay API. Sends both in a background thread; never raises (failures are logged with `warn`). Needs `MESSENGER_URL` and `MESSENGER_KEY` in env, else alerts are skipped.
+
+#### `notify(header, user, group, title, lines, index) → None`
+Post one alert to a group on Slack and Telegram, tagging a user.
+
+| Param | Type | Description |
+|---|---|---|
+| `header` | `str` | Bold first line, e.g. app name (`"PRICE ORACLE"`) |
+| `user` | `str` | Key in `index["users"]`; this user is tagged |
+| `group` | `str` | Key in `index["groups"]`; the message goes here |
+| `title` | `str` | Line under the mention |
+| `lines` | `list[str]` | Body, shown as a code block |
+| `index` | `dict` | The app's messenger index (shape below) |
+
+`header`, `title`, `user` and `lines` are escaped (`&`, `<`, `>`), so raw error text is safe to pass.
+
+```python
+from toolbox.messenger import notify
+from messenger_index import MESSENGER_INDEX
+
+notify(
+    "PRICE ORACLE",
+    "alice",
+    "error_alerts",
+    "Vault value diagnostics: vault-1",
+    ["[SPOT] Code -2015 : Invalid API-key", "partial: True"],
+    MESSENGER_INDEX,
+)
+```
+
+#### Index shape
+Each app keeps its own index (e.g. `messenger_index.py`), never in this repo.
+
+```python
+MESSENGER_INDEX = {
+    "users": {
+        "alice": {"slack": "U0123456789", "telegram": "123456789"},
+    },
+    "groups": {
+        "error_alerts": {"slack": "C0123456789", "telegram": "-1001234567890"},
+    },
+}
+```
+
+| Key | Description |
+|---|---|
+| `users.<name>` | Name passed as `user` |
+| `users.<name>.slack` | Slack member ID (`U…`): profile → three dots → **Copy member ID** |
+| `users.<name>.telegram` | Telegram user ID (numeric) |
+| `groups.<name>` | Name passed as `group` |
+| `groups.<name>.slack` | Slack channel ID (`C…`/`G…`); the bot must be in the channel |
+| `groups.<name>.telegram` | Telegram chat ID (`-100…` for groups/channels); the bot must be a member |
 
 ---
 

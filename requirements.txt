@@ -5,6 +5,7 @@ pytz
 tzlocal
 aiohttp
 rich
+httpx
 uvicorn
 fastapi
 scalar-fastapi
