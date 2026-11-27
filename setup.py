@@ -5,7 +5,7 @@ with open("README.md", "r") as fh:
 
 setup(
     name="toolbox",
-    version="0.1.68",
+    version="0.1.69",
     packages=find_packages(),
     install_requires=[
         "python-dotenv",
@@ -16,6 +16,7 @@ setup(
         "aiohttp",
         "rich",
         "httpx",
+        "pydantic",
     ],
     extras_require={
         "api": [

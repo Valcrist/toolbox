@@ -719,7 +719,7 @@ Post one alert to a group on Slack and Telegram, tagging a user.
 | `group` | `str` | Key in `index["groups"]`; the message goes here |
 | `title` | `str` | Line under the mention |
 | `lines` | `list[str]` | Body, shown as a code block |
-| `index` | `dict` | The app's messenger index (shape below) |
+| `index` | `MessengerIndex \| dict` | The app's messenger index (shape below). A dict is validated on each call; if invalid, the alert is skipped with a `warn` |
 
 `header`, `title`, `user` and `lines` are escaped (`&`, `<`, `>`), so raw error text is safe to pass.
 
@@ -739,6 +739,8 @@ notify(
 
 #### Index shape
 Each app keeps its own index (e.g. `messenger_index.py`), never in this repo.
+Models: `MessengerIndex(users: dict[str, Recipient], groups: dict[str, Recipient])`,
+`Recipient(slack: str, telegram: str | int)`.
 
 ```python
 MESSENGER_INDEX = {
@@ -759,6 +761,25 @@ MESSENGER_INDEX = {
 | `groups.<name>` | Name passed as `group` |
 | `groups.<name>.slack` | Slack channel ID (`C…`/`G…`); the bot must be in the channel |
 | `groups.<name>.telegram` | Telegram chat ID (`-100…` for groups/channels); the bot must be a member |
+
+#### Per-app setup (do this in every app)
+Validate the index when the app loads, not when the first alert fires.
+`notify` only runs when something has already gone wrong, so an index with the
+wrong shape would otherwise stay hidden until a real incident, and that alert
+would be lost.
+
+```python
+# messenger_index.py
+from toolbox.messenger import MessengerIndex
+
+MESSENGER_INDEX = MessengerIndex.model_validate({
+    "users": {...},
+    "groups": {...},
+})
+```
+
+A wrong shape now raises `pydantic.ValidationError` on import, so the app fails
+at boot. Also set `MESSENGER_URL` and `MESSENGER_KEY` in the app's env.
 
 ---
 
