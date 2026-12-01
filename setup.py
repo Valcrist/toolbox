@@ -5,7 +5,7 @@ with open("README.md", "r") as fh:
 
 setup(
     name="toolbox",
-    version="0.1.69",
+    version="0.1.70",
     packages=find_packages(),
     install_requires=[
         "python-dotenv",
